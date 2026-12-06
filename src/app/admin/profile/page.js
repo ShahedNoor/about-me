@@ -71,6 +71,14 @@ export default function AdminProfilePage() {
               <Field label="Role">
                 <input className="admin-input" value={profile.role} onChange={set("role")} placeholder="Flutter Developer" />
               </Field>
+              <Field label="Typing roles" hint="Separate with commas. The intro types these out one after another." full>
+                <input
+                  className="admin-input"
+                  value={profile.typingRoles}
+                  onChange={set("typingRoles")}
+                  placeholder="Flutter Developer, Product Builder, AI Engineer"
+                />
+              </Field>
               <Field label="Headline" hint="The big line after “Hi, I'm …”." full>
                 <input className="admin-input" value={profile.headline} onChange={set("headline")} />
               </Field>

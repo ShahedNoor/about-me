@@ -4,6 +4,7 @@
 export const DEFAULT_PROFILE = {
   name: "Shahed Noor",
   role: "Flutter Developer",
+  typingRoles: "Flutter Developer, Product Builder, AI Engineer, Software Engineer",
   location: "Bangladesh",
   headline: "I build apps that work everywhere: phone, desktop and web.",
   bio: "I design and ship cross-platform apps with Flutter, from the first sketch to the store listing. I care about apps that are calm, fast and work offline.",
@@ -52,6 +53,15 @@ export function withProfileDefaults(stored) {
     ...data,
     socials: { ...DEFAULT_PROFILE.socials, ...(data.socials ?? {}) },
   };
+}
+
+/** The roles the intro types out, one after another. Falls back to the single role. */
+export function typingRolesOf(profile) {
+  const roles = String(profile.typingRoles ?? "")
+    .split(",")
+    .map((r) => r.trim())
+    .filter(Boolean);
+  return roles.length ? roles : [profile.role].filter(Boolean);
 }
 
 export function withStackDefaults(stored) {
