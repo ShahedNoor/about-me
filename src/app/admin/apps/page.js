@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { getApps, saveApp, deleteApp, seedInitialApps } from "../../../lib/firestore-service";
+import { getApps, saveApp, deleteApp } from "../../../lib/firestore-service";
+import { refreshSite } from "../../../lib/refresh-site";
 
 const COLOR_PRESETS = [
   { name: "Orange", hex: "#F97316" },
@@ -40,7 +41,10 @@ export default function AdminAppsPage() {
   };
 
   useEffect(() => {
-    loadApps();
+    getApps()
+      .then(setApps)
+      .catch((err) => console.error("Failed to load apps:", err))
+      .finally(() => setLoading(false));
   }, []);
 
   const handleOpenAdd = () => {
@@ -58,6 +62,8 @@ export default function AdminAppsPage() {
       websiteUrl: "",
       appStoreUrl: "",
       googlePlayUrl: "",
+      windowsStoreUrl: "",
+      apkUrl: "",
       published: true,
     });
     setIsModalOpen(true);
@@ -73,26 +79,11 @@ export default function AdminAppsPage() {
       try {
         await deleteApp(id);
         setApps(apps.filter((a) => a.id !== id));
-        showToast(`App "${title}" deleted successfully!`);
+        const live = await refreshSite();
+        showToast(`Deleted "${title}". ${live ? "The site shows it now." : "The site updates within 10 minutes."}`);
       } catch (err) {
         console.error("Delete failed:", err);
         alert("Failed to delete app from Firestore.");
-      }
-    }
-  };
-
-  const handleSeed = async () => {
-    if (confirm("Populate Firestore with the 4 default portfolio apps?")) {
-      setSaving(true);
-      try {
-        await seedInitialApps();
-        await loadApps();
-        showToast("Default apps successfully synchronized with Firestore!");
-      } catch (err) {
-        console.error("Seed error:", err);
-        alert("Failed to sync defaults. Please ensure your Firestore rules allow write access.");
-      } finally {
-        setSaving(false);
       }
     }
   };
@@ -115,7 +106,8 @@ export default function AdminAppsPage() {
       await saveApp(payload);
       await loadApps();
       setIsModalOpen(false);
-      showToast(`App "${payload.title}" saved successfully!`);
+      const live = await refreshSite();
+      showToast(`Saved "${payload.title}". ${live ? "The site shows it now." : "The site updates within 10 minutes."}`);
     } catch (err) {
       console.error("Save error:", err);
       alert("Failed to save app: " + (err.message || "Unknown error"));
@@ -139,7 +131,7 @@ export default function AdminAppsPage() {
       <div className="admin-header-actions">
         <div>
           <div className="admin-eyebrow">
-            <span className="admin-eyebrow-slash">//</span>
+            <span className="admin-eyebrow-slash">{"//"}</span>
             <span>Products & Portfolio</span>
           </div>
           <h1 className="admin-title">Apps Manager</h1>
@@ -149,19 +141,6 @@ export default function AdminAppsPage() {
         </div>
 
         <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-          <button
-            onClick={handleSeed}
-            disabled={saving}
-            className="admin-btn-secondary"
-            type="button"
-            title="Populate with initial 4 apps"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
-            </svg>
-            <span>Sync Default Apps</span>
-          </button>
-
           <button onClick={handleOpenAdd} className="admin-btn-primary" type="button">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <line x1="12" y1="5" x2="12" y2="19" />
@@ -181,9 +160,9 @@ export default function AdminAppsPage() {
       ) : apps.length === 0 ? (
         <div style={{ padding: "60px 20px", textAlign: "center", background: "var(--surface, rgba(26,26,26,0.5))", borderRadius: "24px", border: "1px dashed var(--border, rgba(255,255,255,0.1))" }}>
           <p style={{ color: "var(--text-primary, #f5f5f5)", fontSize: "16px", fontWeight: "600", marginBottom: "8px" }}>No Apps Found</p>
-          <p style={{ color: "var(--text-secondary, #a3a3a3)", fontSize: "13px", marginBottom: "20px" }}>Click "Sync Default Apps" to initialize with your 4 starter apps or create one from scratch.</p>
-          <button onClick={handleSeed} className="admin-btn-primary" type="button">
-            Sync Default Apps
+          <p style={{ color: "var(--text-secondary, #a3a3a3)", fontSize: "13px", marginBottom: "20px" }}>Add your first app to show it on the site.</p>
+          <button onClick={handleOpenAdd} className="admin-btn-primary" type="button">
+            Add New App
           </button>
         </div>
       ) : (
@@ -303,7 +282,7 @@ export default function AdminAppsPage() {
                     value={currentApp.title}
                     onChange={(e) => setCurrentApp({ ...currentApp, title: e.target.value })}
                     className="admin-input"
-                    placeholder="e.g. Ritualz"
+                    placeholder="e.g. Memorial Keeper"
                   />
                 </div>
 
@@ -314,7 +293,7 @@ export default function AdminAppsPage() {
                     value={currentApp.verb}
                     onChange={(e) => setCurrentApp({ ...currentApp, verb: e.target.value })}
                     className="admin-input"
-                    placeholder="e.g. Track, Budget, Learn"
+                    placeholder="e.g. Remember, Track, Learn"
                   />
                 </div>
 
@@ -325,7 +304,7 @@ export default function AdminAppsPage() {
                     value={currentApp.category}
                     onChange={(e) => setCurrentApp({ ...currentApp, category: e.target.value })}
                     className="admin-input"
-                    placeholder="e.g. Habit Tracker"
+                    placeholder="e.g. Family Memorials"
                   />
                 </div>
 
@@ -428,6 +407,39 @@ export default function AdminAppsPage() {
                     className="admin-input"
                     placeholder="https://play.google.com/store/apps/..."
                   />
+                </div>
+
+                <div className="admin-form-group">
+                  <label className="admin-label">Microsoft Store URL</label>
+                  <input
+                    type="url"
+                    value={currentApp.windowsStoreUrl || ""}
+                    onChange={(e) => setCurrentApp({ ...currentApp, windowsStoreUrl: e.target.value })}
+                    className="admin-input"
+                    placeholder="https://apps.microsoft.com/detail/..."
+                  />
+                </div>
+
+                <div className="admin-form-group">
+                  <label className="admin-label">Android APK Download URL</label>
+                  <input
+                    type="url"
+                    value={currentApp.apkUrl || ""}
+                    onChange={(e) => setCurrentApp({ ...currentApp, apkUrl: e.target.value })}
+                    className="admin-input"
+                    placeholder="https://github.com/.../app.apk"
+                  />
+                </div>
+
+                <div className="admin-form-group full-width">
+                  <label className="admin-label" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <input
+                      type="checkbox"
+                      checked={currentApp.published !== false}
+                      onChange={(e) => setCurrentApp({ ...currentApp, published: e.target.checked })}
+                    />
+                    Show on the website
+                  </label>
                 </div>
               </div>
 
