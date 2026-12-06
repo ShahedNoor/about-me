@@ -30,10 +30,10 @@ import {
 
 const pill =
   "flex h-10 min-w-10 items-center justify-center gap-2 rounded-full px-3 text-sm font-medium text-ink-soft transition hover:bg-[var(--hover-bg)] hover:text-ink";
-const pillActive = "bg-ink text-bg hover:bg-ink hover:text-bg";
+const pillActive = "bar-pill-active hover:bg-[var(--bar-pill)] hover:text-accent";
 
 function Divider() {
-  return <span aria-hidden className="mx-0.5 h-5 w-px bg-line" />;
+  return <span aria-hidden className="mx-0.5 h-5 w-px bg-current opacity-15" />;
 }
 
 function toggleTheme() {
@@ -98,7 +98,7 @@ export function TopBar({ name }) {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-5">
-      <nav aria-label="Main" className="glass pointer-events-auto flex items-center gap-1 rounded-full p-1.5">
+      <nav aria-label="Main" className="glass-bar pointer-events-auto flex items-center gap-1 rounded-full p-1.5">
         {isHome ? (
           <Link href="/" aria-label={`${name}, home`} className="flex size-10 items-center justify-center">
             <span className="flex size-8 items-center justify-center rounded-full bg-accent text-sm font-bold text-on-accent">
@@ -138,7 +138,7 @@ export function TopBar({ name }) {
 function DockShell({ children, label }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-3 z-50 flex justify-center px-3 sm:bottom-5">
-      <nav aria-label={label} className="glass pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1.5">
+      <nav aria-label={label} className="glass-bar pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1.5">
         {children}
       </nav>
     </div>

@@ -1,7 +1,8 @@
 import Link from "next/link";
 
-import { SOCIAL_LABELS } from "@/lib/site-defaults";
+import { SOCIAL_LABELS, typingRolesOf } from "@/lib/site-defaults";
 import { AppLinks, AppMeta, AppVisual, appPlatforms } from "./app-parts";
+import { Typewriter } from "./typewriter";
 import { ArrowRightIcon, ArrowUpRightIcon, MailIcon, MapPinIcon, SOCIAL_ICONS, StarIcon } from "./icons";
 
 // ---------------------------------------------------------------------------
@@ -114,8 +115,7 @@ export function Hero({ profile, apps, stack, noteCount }) {
       <div className="lg:col-span-7">
         <div className="rise">
           <Eyebrow>
-            {profile.role}
-            {profile.location ? ` · ${profile.location}` : ""}
+            <Typewriter words={typingRolesOf(profile)} className="text-ink-soft" />
           </Eyebrow>
         </div>
         <h1
