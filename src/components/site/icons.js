@@ -192,3 +192,104 @@ export const SOCIAL_ICONS = {
   instagram: InstagramIcon,
   facebook: FacebookIcon,
 };
+
+export function ArrowLeftIcon({ className = "size-4" }) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M19 12H5M11 6l-6 6 6 6" />
+    </svg>
+  );
+}
+
+export function ArrowUpIcon({ className = "size-4" }) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M12 19V5M6 11l6-6 6 6" />
+    </svg>
+  );
+}
+
+export function ChevronLeftIcon({ className = "size-4" }) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="m15 6-6 6 6 6" />
+    </svg>
+  );
+}
+
+export function ChevronRightIcon({ className = "size-4" }) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+}
+
+export function HomeIcon({ className = "size-4" }) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z" />
+    </svg>
+  );
+}
+
+export function PhoneIcon({ className = "size-4" }) {
+  return (
+    <svg {...stroke} className={className}>
+      <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+      <path d="M10.5 18.5h3" />
+    </svg>
+  );
+}
+
+export function NotebookIcon({ className = "size-4" }) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5A1.5 1.5 0 0 1 5 19.5z" />
+      <path d="M9 7.5h6M9 11h6M9 3v18" />
+    </svg>
+  );
+}
+
+export function LayersIcon({ className = "size-4" }) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="m12 3 9 4.5-9 4.5-9-4.5z" />
+      <path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5" />
+    </svg>
+  );
+}
+
+export function UserIcon({ className = "size-4" }) {
+  return (
+    <svg {...stroke} className={className}>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" />
+    </svg>
+  );
+}
+
+export function ListIcon({ className = "size-4" }) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
+    </svg>
+  );
+}
+
+export function LinkIcon({ className = "size-4" }) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" />
+      <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
+    </svg>
+  );
+}
+
+export function CheckIcon({ className = "size-4" }) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </svg>
+  );
+}

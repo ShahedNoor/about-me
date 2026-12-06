@@ -4,26 +4,69 @@ import { SOCIAL_LABELS } from "@/lib/site-defaults";
 import { AppLinks, AppMeta, AppVisual, appPlatforms } from "./app-parts";
 import { ArrowRightIcon, ArrowUpRightIcon, MailIcon, MapPinIcon, SOCIAL_ICONS, StarIcon } from "./icons";
 
-export function SectionHeading({ eyebrow, title, action }) {
+// ---------------------------------------------------------------------------
+// Page scaffolding
+// ---------------------------------------------------------------------------
+
+/** Small monospace label, e.g. "// 01 · Work". */
+export function Eyebrow({ children, className = "" }) {
+  return (
+    <p className={`font-mono text-xs uppercase tracking-[0.18em] text-muted ${className}`}>
+      <span className="text-accent">{"//"}</span> {children}
+    </p>
+  );
+}
+
+export function SectionHeading({ index, eyebrow, title, action }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
       <div>
-        <p className="text-sm font-semibold text-accent">{eyebrow}</p>
-        <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
+        <Eyebrow>
+          {index ? `${index} · ` : ""}
+          {eyebrow}
+        </Eyebrow>
+        <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
       </div>
       {action}
     </div>
   );
 }
 
-/** Profile social links that are filled in. */
+export function TextLink({ href, children, external = false }) {
+  const cls = "inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft transition hover:text-accent";
+  return external ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
+      {children} <ArrowUpRightIcon className="size-3.5" />
+    </a>
+  ) : (
+    <Link href={href} className={cls}>
+      {children} <ArrowRightIcon className="size-4" />
+    </Link>
+  );
+}
+
+/** Page title block for inner pages (Apps, Notes). */
+export function PageIntro({ eyebrow, title, children }) {
+  return (
+    <header className="rise">
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-6xl">{title}</h1>
+      {children ? <div className="mt-5 max-w-2xl text-lg leading-8 text-ink-soft">{children}</div> : null}
+    </header>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Socials
+// ---------------------------------------------------------------------------
+
 function socialLinks(profile) {
   return Object.entries(profile.socials ?? {})
     .filter(([key, url]) => url && SOCIAL_ICONS[key])
     .map(([key, url]) => ({ key, url, label: SOCIAL_LABELS[key], Icon: SOCIAL_ICONS[key] }));
 }
 
-export function SocialLinks({ profile, className = "" }) {
+export function SocialLinks({ profile, className = "", labels = false }) {
   const links = socialLinks(profile);
   if (!links.length) return null;
   return (
@@ -36,9 +79,12 @@ export function SocialLinks({ profile, className = "" }) {
             rel="noopener noreferrer"
             aria-label={label}
             title={label}
-            className="flex size-10 items-center justify-center rounded-full bg-surface text-ink-soft ring-1 ring-line transition hover:text-ink hover:ring-line-strong"
+            className={`flex h-10 items-center justify-center gap-2 rounded-full border border-line bg-surface text-ink-soft transition hover:border-line-strong hover:text-ink ${
+              labels ? "px-4 font-mono text-xs uppercase tracking-[0.12em]" : "w-10"
+            }`}
           >
-            <Icon className="size-[18px]" />
+            <Icon className="size-4" />
+            {labels ? label : null}
           </a>
         </li>
       ))}
@@ -52,47 +98,52 @@ export function SocialLinks({ profile, className = "" }) {
 
 function Stat({ value, label }) {
   return (
-    <div className="rounded-2xl bg-surface-muted/70 px-4 py-3.5">
+    <div className="rounded-2xl border border-line bg-surface-muted/60 px-4 py-3.5">
       <p className="text-2xl font-semibold tracking-tight">{value}</p>
-      <p className="mt-0.5 text-xs text-muted">{label}</p>
+      <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{label}</p>
     </div>
   );
 }
 
-export function Hero({ profile, apps, stack }) {
+export function Hero({ profile, apps, stack, noteCount }) {
   const platforms = new Set(apps.flatMap(appPlatforms));
   const tools = stack.groups.reduce((n, g) => n + g.items.length, 0);
 
   return (
-    <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-12 lg:gap-12 lg:pb-24 lg:pt-24">
+    <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-14 pt-32 sm:px-8 sm:pt-40 lg:grid-cols-12 lg:gap-14 lg:pb-24">
       <div className="lg:col-span-7">
-        {profile.available ? (
-          <p className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-ink-soft ring-1 ring-line">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-              <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-            </span>
-            {profile.availableText}
-          </p>
-        ) : null}
-
-        <h1 className="mt-6 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-          <span className="text-muted">Hi, I&apos;m {profile.name.split(" ")[0]}.</span>{" "}
-          {profile.headline}
+        <div className="rise">
+          <Eyebrow>
+            {profile.role}
+            {profile.location ? ` · ${profile.location}` : ""}
+          </Eyebrow>
+        </div>
+        <h1
+          className="rise mt-5 text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.03em] sm:text-6xl lg:text-7xl"
+          style={{ "--d": "80ms" }}
+        >
+          {profile.name}
         </h1>
-        <p className="mt-6 max-w-xl text-lg leading-8 text-ink-soft">{profile.bio}</p>
+        <p
+          className="rise mt-5 max-w-2xl text-xl font-medium leading-snug tracking-tight text-ink-soft sm:text-2xl"
+          style={{ "--d": "160ms" }}
+        >
+          {profile.headline}
+        </p>
+        <p className="rise mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8" style={{ "--d": "220ms" }}>
+          {profile.bio}
+        </p>
 
-        <div className="mt-8 flex flex-wrap items-center gap-3">
+        <div className="rise mt-8 flex flex-wrap items-center gap-3" style={{ "--d": "300ms" }}>
           <Link
             href="#work"
-            className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-on-accent shadow-lg shadow-accent/20 transition hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-on-accent shadow-[0_10px_30px_-10px_var(--accent)] transition hover:-translate-y-0.5"
           >
-            See my apps
-            <ArrowRightIcon />
+            See my apps <ArrowRightIcon />
           </Link>
           <Link
             href="#contact"
-            className="inline-flex items-center gap-2 rounded-full bg-surface px-5 py-3 text-sm font-semibold ring-1 ring-line transition hover:ring-line-strong"
+            className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-3 text-sm font-semibold transition hover:border-line-strong"
           >
             Get in touch
           </Link>
@@ -107,21 +158,28 @@ export function Hero({ profile, apps, stack }) {
             </a>
           ) : null}
         </div>
-        <SocialLinks profile={profile} className="mt-8" />
+        <div className="rise" style={{ "--d": "360ms" }}>
+          <SocialLinks profile={profile} className="mt-8" labels />
+        </div>
       </div>
 
       {/* Profile card: below the intro on phones, beside it on desktop. */}
-      <aside className="lg:col-span-5">
-        <div className="rounded-[2rem] bg-surface p-5 shadow-xl shadow-black/[0.04] ring-1 ring-line sm:p-6">
+      <aside className="rise lg:col-span-5" style={{ "--d": "240ms" }}>
+        <div className="card overflow-hidden rounded-[2rem] p-5 sm:p-6">
           <div className="flex items-center gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element -- avatar can be any URL set in the admin */}
-            <img
-              src={profile.avatarUrl}
-              alt={profile.name}
-              width={72}
-              height={72}
-              className="size-16 rounded-full object-cover ring-4 ring-accent-soft sm:size-[72px]"
-            />
+            <div className="relative">
+              {/* eslint-disable-next-line @next/next/no-img-element -- avatar can be any URL set in the admin */}
+              <img
+                src={profile.avatarUrl}
+                alt={profile.name}
+                width={72}
+                height={72}
+                className="size-16 rounded-full object-cover sm:size-[72px]"
+              />
+              {profile.available ? (
+                <span className="absolute bottom-0.5 right-0.5 size-4 rounded-full border-[3px] border-[var(--surface)] bg-emerald-500" />
+              ) : null}
+            </div>
             <div className="min-w-0">
               <p className="text-lg font-semibold">{profile.name}</p>
               <p className="text-sm text-ink-soft">{profile.role}</p>
@@ -133,14 +191,25 @@ export function Hero({ profile, apps, stack }) {
               ) : null}
             </div>
           </div>
-          <div className="mt-5 grid grid-cols-3 gap-2.5">
-            <Stat value={apps.length} label={apps.length === 1 ? "App shipped" : "Apps shipped"} />
-            <Stat value={platforms.size || "—"} label="Platforms" />
+
+          {profile.available ? (
+            <p className="mt-5 flex items-center gap-2.5 rounded-2xl bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+              </span>
+              {profile.availableText}
+            </p>
+          ) : null}
+
+          <div className="mt-4 grid grid-cols-3 gap-2.5">
+            <Stat value={apps.length} label={apps.length === 1 ? "App" : "Apps"} />
+            <Stat value={noteCount} label={noteCount === 1 ? "Note" : "Notes"} />
             <Stat value={tools} label="Tools" />
           </div>
           {platforms.size ? (
-            <p className="mt-4 text-sm text-ink-soft">
-              Live on <span className="font-medium text-ink">{[...platforms].join(", ")}</span>.
+            <p className="mt-4 text-sm text-muted">
+              Shipping on <span className="font-medium text-ink">{[...platforms].join(" · ")}</span>
             </p>
           ) : null}
         </div>
@@ -150,15 +219,18 @@ export function Hero({ profile, apps, stack }) {
 }
 
 // ---------------------------------------------------------------------------
-// Work: featured app + the rest
+// Apps
 // ---------------------------------------------------------------------------
 
 export function FeaturedApp({ app }) {
   return (
-    <article className="grid overflow-hidden rounded-[2rem] bg-surface ring-1 ring-line md:grid-cols-2">
-      <AppVisual app={app} className="aspect-[4/3] md:order-2 md:aspect-auto md:min-h-[24rem]" />
-      <div className="flex flex-col justify-center p-6 sm:p-10">
-        <AppMeta app={app} />
+    <article className="card grid overflow-hidden rounded-[2rem] md:grid-cols-2">
+      <AppVisual app={app} className="aspect-[4/3] md:order-2 md:aspect-auto md:min-h-[26rem]" />
+      <div className="relative flex flex-col justify-center p-6 sm:p-10">
+        <span className="font-mono text-xs text-muted">01</span>
+        <div className="mt-4">
+          <AppMeta app={app} />
+        </div>
         <h3 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{app.title}</h3>
         {app.desc ? <p className="mt-4 text-base leading-7 text-ink-soft sm:text-lg">{app.desc}</p> : null}
         <div className="mt-8">
@@ -169,12 +241,15 @@ export function FeaturedApp({ app }) {
   );
 }
 
-export function AppCard({ app }) {
+export function AppCard({ app, index }) {
   return (
-    <article className="flex flex-col overflow-hidden rounded-3xl bg-surface ring-1 ring-line transition hover:-translate-y-1 hover:shadow-xl hover:shadow-black/[0.05] hover:ring-line-strong">
+    <article className="card flex flex-col overflow-hidden rounded-3xl hover:-translate-y-1">
       <AppVisual app={app} className="aspect-[16/10]" />
-      <div className="flex flex-1 flex-col p-6">
-        <AppMeta app={app} />
+      <div className="relative flex flex-1 flex-col p-6">
+        <span className="font-mono text-xs text-muted">{String(index).padStart(2, "0")}</span>
+        <div className="mt-3">
+          <AppMeta app={app} />
+        </div>
         <h3 className="mt-2 text-xl font-semibold tracking-tight">{app.title}</h3>
         {app.desc ? <p className="mt-2 flex-1 text-sm leading-6 text-ink-soft">{app.desc}</p> : null}
         <div className="mt-5">
@@ -185,21 +260,72 @@ export function AppCard({ app }) {
   );
 }
 
+/** Apps after the featured one; numbering continues from 02. */
 export function AppsGrid({ apps }) {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {apps.map((app) => (
-        <AppCard key={app.id} app={app} />
+      {apps.map((app, i) => (
+        <AppCard key={app.id} app={app} index={i + 2} />
       ))}
     </div>
   );
 }
 
-export function EmptyApps() {
+export function EmptyState({ children }) {
   return (
-    <p className="rounded-3xl border border-dashed border-line px-6 py-12 text-center text-ink-soft">
-      New apps are on the way.
-    </p>
+    <p className="rounded-3xl border border-dashed border-line px-6 py-14 text-center text-ink-soft">{children}</p>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Notes
+// ---------------------------------------------------------------------------
+
+export function formatDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+/** Numbered list of notes, newest first. */
+export function NotesList({ notes, total }) {
+  return (
+    <ol className="card divide-y divide-[var(--border)] overflow-hidden rounded-[1.75rem]">
+      {notes.map((note, i) => (
+        <li key={note.id}>
+          <Link
+            href={`/notes/${note.slug}`}
+            className="group relative flex gap-4 px-5 py-5 transition hover:bg-[var(--hover-bg)] sm:gap-6 sm:px-7 sm:py-6"
+          >
+            <span className="pt-1 font-mono text-xs text-muted">{String((total ?? notes.length) - i).padStart(2, "0")}</span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="text-lg font-semibold tracking-tight transition group-hover:text-accent">{note.title}</h3>
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+                  {formatDate(note.publishedAt)}
+                  {note.minutes ? ` · ${note.minutes} min` : ""}
+                </p>
+              </div>
+              {note.summary ? <p className="mt-1.5 text-sm leading-6 text-ink-soft">{note.summary}</p> : null}
+              {note.tags?.length ? (
+                <ul className="mt-3 flex flex-wrap gap-1.5">
+                  {note.tags.map((tag) => (
+                    <li
+                      key={tag}
+                      className="rounded-full border border-line px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted"
+                    >
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+            <ArrowRightIcon className="mt-1.5 hidden size-4 shrink-0 text-muted transition group-hover:translate-x-1 group-hover:text-accent sm:block" />
+          </Link>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -216,14 +342,14 @@ export function RepoGrid({ repos }) {
             href={repo.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex h-full flex-col rounded-2xl bg-surface p-5 ring-1 ring-line transition hover:ring-line-strong"
+            className="card group flex h-full flex-col rounded-2xl p-5"
           >
             <div className="flex items-start justify-between gap-3">
               <p className="font-semibold break-all">{repo.name}</p>
-              <ArrowUpRightIcon className="size-4 shrink-0 text-muted transition group-hover:text-ink" />
+              <ArrowUpRightIcon className="size-4 shrink-0 text-muted transition group-hover:text-accent" />
             </div>
             <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-ink-soft">{repo.description}</p>
-            <p className="mt-4 flex items-center gap-4 text-xs text-muted">
+            <p className="mt-4 flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
               {repo.language ? <span>{repo.language}</span> : null}
               {repo.stars ? (
                 <span className="flex items-center gap-1">
@@ -246,9 +372,11 @@ export function RepoGrid({ repos }) {
 export function StackGrid({ stack }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {stack.groups.map((group) => (
-        <div key={group.title} className="rounded-3xl bg-surface p-6 ring-1 ring-line">
-          <h3 className="text-sm font-semibold text-muted">{group.title}</h3>
+      {stack.groups.map((group, i) => (
+        <div key={group.title} className="card rounded-3xl p-6">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+            {String(i + 1).padStart(2, "0")} · {group.title}
+          </p>
           <ul className="mt-4 flex flex-wrap gap-2">
             {group.items.map((item) => (
               <li key={item} className="rounded-full bg-surface-muted px-3 py-1.5 text-sm font-medium">
@@ -268,13 +396,12 @@ export function StackGrid({ stack }) {
 
 export function AboutContact({ profile }) {
   const paragraphs = (profile.about || "").split(/\n\s*\n/).filter(Boolean);
-  const hasSocials = socialLinks(profile).length > 0;
 
   return (
     <div className="grid gap-5 lg:grid-cols-12">
-      <div id="about" className="scroll-mt-24 rounded-[2rem] bg-surface p-6 ring-1 ring-line sm:p-10 lg:col-span-7">
-        <p className="text-sm font-semibold text-accent">About</p>
-        <h2 className="mt-2 text-3xl font-semibold tracking-tight">A bit about me</h2>
+      <div id="about" className="card scroll-mt-28 rounded-[2rem] p-6 sm:p-10 lg:col-span-7">
+        <Eyebrow>About</Eyebrow>
+        <h2 className="mt-3 text-3xl font-semibold tracking-tight">A bit about me</h2>
         <div className="mt-5 space-y-4 text-base leading-7 text-ink-soft">
           {paragraphs.map((p) => (
             <p key={p}>{p}</p>
@@ -284,26 +411,41 @@ export function AboutContact({ profile }) {
 
       <div
         id="contact"
-        className="flex scroll-mt-24 flex-col justify-between rounded-[2rem] bg-ink p-6 text-bg sm:p-10 lg:col-span-5"
+        className="relative flex scroll-mt-28 flex-col justify-between overflow-hidden rounded-[2rem] bg-accent p-6 text-on-accent sm:p-10 lg:col-span-5"
       >
-        <div>
-          <p className="text-sm font-semibold opacity-60">Contact</p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight">Have an app in mind?</h2>
-          <p className="mt-4 leading-7 opacity-75">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-white/20 blur-2xl"
+        />
+        <div className="relative">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] opacity-70">{"//"} Contact</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight">Have an app in mind?</h2>
+          <p className="mt-4 leading-7 opacity-80">
             I&apos;m happy to talk about new projects, freelance work or full-time roles.
           </p>
         </div>
-        <div className="mt-8 space-y-5">
+        <div className="relative mt-8 flex flex-wrap gap-2">
           {profile.email ? (
             <a
               href={`mailto:${profile.email}`}
-              className="inline-flex items-center gap-2 rounded-full bg-bg px-5 py-3 text-sm font-semibold text-ink transition hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-full bg-[#111] px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
             >
               <MailIcon />
               {profile.email}
             </a>
           ) : null}
-          {hasSocials ? <SocialLinks profile={profile} /> : null}
+          {socialLinks(profile).map(({ key, url, label, Icon }) => (
+            <a
+              key={key}
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-black/10 px-4 py-3 text-sm font-semibold transition hover:bg-black/20"
+            >
+              <Icon className="size-4" />
+              {label}
+            </a>
+          ))}
         </div>
       </div>
     </div>
@@ -312,12 +454,12 @@ export function AboutContact({ profile }) {
 
 export function SiteFooter({ profile }) {
   return (
-    <footer className="mt-20 border-t border-line">
-      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
+    <footer className="mx-auto max-w-6xl px-5 pb-32 pt-16 sm:px-8">
+      <div className="flex flex-col gap-2 border-t border-line pt-8 font-mono text-[11px] uppercase tracking-[0.14em] text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>
           © {new Date().getFullYear()} {profile.name}
         </p>
-        <p>Built with Next.js · Hosted on Vercel</p>
+        <p>Built with Next.js</p>
       </div>
     </footer>
   );

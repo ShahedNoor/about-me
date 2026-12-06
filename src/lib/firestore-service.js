@@ -62,3 +62,28 @@ export async function getStack() {
 export async function saveStack(stack) {
   await setDoc(doc(db, "site", "stack"), { groups: stack.groups, updatedAt: serverTimestamp() });
 }
+
+// =========================================================================
+// Notes (collection notes; drafts have published: false)
+// =========================================================================
+
+/** All notes including drafts, newest first. Admin only (see firestore.rules). */
+export async function getAllNotes() {
+  const snap = await getDocs(collection(db, "notes"));
+  return snap.docs
+    .map((d) => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => String(b.publishedAt ?? "").localeCompare(String(a.publishedAt ?? "")));
+}
+
+/** Create or update a note. Returns its id. */
+export async function saveNote(note) {
+  const { id, ...data } = note;
+  delete data.updatedAt;
+  const docRef = id ? doc(db, "notes", id) : doc(collection(db, "notes"));
+  await setDoc(docRef, { ...data, updatedAt: serverTimestamp() });
+  return docRef.id;
+}
+
+export async function deleteNote(id) {
+  await deleteDoc(doc(db, "notes", id));
+}

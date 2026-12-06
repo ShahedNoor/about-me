@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useAuth } from "../../context/AuthContext";
-import { getApps, getStack } from "../../lib/firestore-service";
+import { getAllNotes, getApps, getStack } from "../../lib/firestore-service";
 
 const ArrowIcon = () => (
   <svg className="admin-action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -22,6 +22,18 @@ const MODULES = [
       <>
         <rect x="5" y="2" width="14" height="20" rx="2.5" />
         <line x1="12" y1="18" x2="12.01" y2="18" />
+      </>
+    ),
+  },
+  {
+    href: "/admin/notes",
+    title: "Notes",
+    desc: "Write and publish notes in Markdown. Drafts stay private until you publish.",
+    color: "#22c55e",
+    icon: (
+      <>
+        <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5A1.5 1.5 0 0 1 5 19.5z" />
+        <path d="M9 7.5h6M9 11h6M9 3v18" />
       </>
     ),
   },
@@ -56,10 +68,11 @@ function DashboardBody() {
   const [counts, setCounts] = React.useState(null);
 
   React.useEffect(() => {
-    Promise.all([getApps(), getStack()])
-      .then(([apps, stack]) =>
+    Promise.all([getApps(), getStack(), getAllNotes()])
+      .then(([apps, stack, notes]) =>
         setCounts({
           apps: apps.filter((a) => a.published !== false).length,
+          notes: notes.filter((n) => n.published === true).length,
           tools: stack.groups.reduce((n, g) => n + g.items.length, 0),
           titles: apps.map((a) => a.title),
         }),
@@ -69,6 +82,7 @@ function DashboardBody() {
 
   const stats = [
     { label: "Apps on the site", value: counts?.apps, color: "#f97316" },
+    { label: "Published notes", value: counts?.notes, color: "#22c55e" },
     { label: "Stack tools", value: counts?.tools, color: "#6366f1" },
   ];
 
@@ -245,7 +259,7 @@ export default function AdminPage() {
           Welcome back, {user?.displayName || "Shahed"} 👋
         </h1>
         <p className="admin-subtitle">
-          Manage your apps, tech stack and profile on <strong>shahednoor.me</strong>. Saved changes show on the site right away.
+          Manage your apps, notes, tech stack and profile on <strong>shahednoor.me</strong>. Saved changes show on the site right away.
         </p>
       </section>
 

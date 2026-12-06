@@ -1,8 +1,10 @@
-import { Inter } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 
+import { Spotlight } from "@/components/site/spotlight";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-face", weight: ["400", "500"] });
 
 export const metadata = {
   metadataBase: new URL("https://www.shahednoor.me"),
@@ -11,7 +13,7 @@ export const metadata = {
     template: "%s · Shahed Noor",
   },
   description:
-    "Shahed Noor builds cross-platform apps with Flutter for phone, desktop and web. See the apps, the stack and how to get in touch.",
+    "Shahed Noor builds cross-platform apps with Flutter for phone, desktop and web. Apps, notes and how to get in touch.",
   openGraph: {
     type: "website",
     url: "/",
@@ -22,21 +24,32 @@ export const metadata = {
 
 export const viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f7f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0b0c" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f5f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#08080a" },
   ],
 };
 
-// Sets the theme before the first paint so there's no flash: the saved choice, else the system's.
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();`;
+// Runs before the first paint, so there's no flash. Until the visitor picks a
+// theme with the toggle, the site follows the device, live: switching the
+// device to dark switches the open page too.
+const themeScript = `(function(){try{
+var d=document.documentElement,m=matchMedia('(prefers-color-scheme: dark)');
+function saved(){var t=localStorage.getItem('theme');return t==='dark'||t==='light'?t:null}
+function apply(){d.setAttribute('data-theme',saved()||(m.matches?'dark':'light'))}
+apply();
+m.addEventListener('change',function(){if(!saved())apply()});
+}catch(e){}})();`;
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Spotlight />
+      </body>
     </html>
   );
 }

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { readingMinutes } from "./markdown";
 import { withProfileDefaults, withStackDefaults } from "./site-defaults";
 
 /**
@@ -75,6 +76,50 @@ export async function getStack() {
     console.error("Loading stack failed:", error);
     return withStackDefaults(null);
   }
+}
+
+/** Published notes, newest first. Drafts are never returned (and the rules block them). */
+export async function getNotes() {
+  try {
+    const query = new URLSearchParams({ key: API_KEY });
+    const res = await fetch(`${BASE}:runQuery?${query}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: "notes" }],
+          where: {
+            fieldFilter: { field: { fieldPath: "published" }, op: "EQUAL", value: { booleanValue: true } },
+          },
+        },
+      }),
+      cache: "force-cache",
+      next: { revalidate: REVALIDATE_SECONDS, tags: [PORTFOLIO_TAG] },
+    });
+    if (!res.ok) throw new Error(`Firestore notes: ${res.status}`);
+    const rows = await res.json();
+    return rows
+      .filter((row) => row.document)
+      .map((row) => ({ id: row.document.name.split("/").pop(), ...decodeFields(row.document.fields) }))
+      .filter((note) => note.title && note.slug)
+      .map((note) => ({
+        ...note,
+        tags: Array.isArray(note.tags) ? note.tags : [],
+        minutes: readingMinutes(note.body),
+      }))
+      .sort((a, b) => String(b.publishedAt ?? "").localeCompare(String(a.publishedAt ?? "")));
+  } catch (error) {
+    console.error("Loading notes failed:", error);
+    return [];
+  }
+}
+
+/** One published note with its neighbours (newer and older) for the bottom bar. */
+export async function getNote(slug) {
+  const notes = await getNotes();
+  const i = notes.findIndex((n) => n.slug === slug);
+  if (i < 0) return null;
+  return { note: notes[i], newer: notes[i - 1] ?? null, older: notes[i + 1] ?? null, index: i, total: notes.length };
 }
 
 /** Public, non-fork GitHub repos with a description, most recently pushed first. */
