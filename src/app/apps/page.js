@@ -1,4 +1,4 @@
-import { PageDock, TopBar } from "@/components/site/nav";
+import { TopBar } from "@/components/site/nav";
 import { AppsGrid, EmptyState, FeaturedApp, PageIntro, SiteFooter } from "@/components/site/sections";
 import { getApps, getProfile } from "@/lib/portfolio";
 
@@ -33,7 +33,6 @@ export default async function AppsPage() {
         </div>
       </main>
       <SiteFooter profile={profile} />
-      <PageDock />
     </>
   );
 }

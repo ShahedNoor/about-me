@@ -1,4 +1,4 @@
-import { PageDock, TopBar } from "@/components/site/nav";
+import { TopBar } from "@/components/site/nav";
 import { EmptyState, NotesList, PageIntro, SiteFooter } from "@/components/site/sections";
 import { getNotes, getProfile } from "@/lib/portfolio";
 
@@ -39,7 +39,6 @@ export default async function NotesPage() {
         </div>
       </main>
       <SiteFooter profile={profile} />
-      <PageDock />
     </>
   );
 }

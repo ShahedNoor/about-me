@@ -454,7 +454,7 @@ export function AboutContact({ profile }) {
 
 export function SiteFooter({ profile }) {
   return (
-    <footer className="mx-auto max-w-6xl px-5 pb-32 pt-16 sm:px-8">
+    <footer className="mx-auto max-w-6xl px-5 pb-12 pt-16 sm:px-8">
       <div className="flex flex-col gap-2 border-t border-line pt-8 font-mono text-[11px] uppercase tracking-[0.14em] text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>
           © {new Date().getFullYear()} {profile.name}

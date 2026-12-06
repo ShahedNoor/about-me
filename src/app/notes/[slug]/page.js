@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ArrowLeftIcon, ArrowRightIcon } from "@/components/site/icons";
-import { NoteDock, ReadingProgress, TopBar } from "@/components/site/nav";
+import { ArrowLeftIcon, ArrowRightIcon, ChevronRightIcon } from "@/components/site/icons";
+import { ReadingProgress, ShareButton, TopBar } from "@/components/site/nav";
 import { Eyebrow, SiteFooter, SocialLinks, formatDate } from "@/components/site/sections";
 import { renderMarkdown } from "@/lib/markdown";
 import { getNote, getNotes, getProfile } from "@/lib/portfolio";
@@ -77,8 +77,11 @@ export default async function NotePage({ params }) {
               <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
                 {formatDate(note.publishedAt)} · {note.minutes} min read
               </span>
+              <span className="sm:ml-auto">
+                <ShareButton />
+              </span>
               {note.tags.length ? (
-                <ul className="flex flex-wrap gap-1.5 sm:ml-auto">
+                <ul className="flex w-full flex-wrap gap-1.5">
                   {note.tags.map((tag) => (
                     <li
                       key={tag}
@@ -91,6 +94,29 @@ export default async function NotePage({ params }) {
               ) : null}
             </div>
           </header>
+
+          {headings.length ? (
+            <details className="card group rise mt-8 rounded-2xl lg:hidden" style={{ "--d": "100ms" }}>
+              <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted [&::-webkit-details-marker]:hidden">
+                On this page
+                <ChevronRightIcon className="size-4 transition group-open:rotate-90" />
+              </summary>
+              <ul className="space-y-1 border-t border-line px-3 py-3">
+                {headings.map((h) => (
+                  <li key={h.id}>
+                    <a
+                      href={`#${h.id}`}
+                      className={`block rounded-xl px-2 py-1.5 text-sm text-ink-soft transition hover:bg-[var(--hover-bg)] hover:text-ink ${
+                        h.depth === 3 ? "pl-6" : "font-medium"
+                      }`}
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
 
           <div className="prose-note rise mt-10" style={{ "--d": "120ms" }} dangerouslySetInnerHTML={{ __html: html }} />
 
@@ -137,11 +163,6 @@ export default async function NotePage({ params }) {
       </main>
 
       <SiteFooter profile={profile} />
-      <NoteDock
-        newer={newer ? { slug: newer.slug, title: newer.title } : null}
-        older={older ? { slug: older.slug, title: older.title } : null}
-        headings={headings}
-      />
     </>
   );
 }

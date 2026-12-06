@@ -1,3 +1,6 @@
+import { mediaKind, mediaSrc, youtubeId } from "@/lib/media";
+
+import { AutoVideo, YouTubeEmbed } from "./app-media";
 import {
   AndroidIcon,
   AppleIcon,
@@ -57,11 +60,30 @@ export function AppLinks({ app, size = "md" }) {
 }
 
 /**
- * The app's image on a soft panel in its brand color. Works for both square
- * icons and tall screenshots, since the image is contained, not cropped.
+ * The app's media on a soft panel in its brand color: a looping video, a GIF or
+ * image, a YouTube video, or the app icon. Everything is contained, not
+ * cropped, so square icons, tall phone recordings and wide clips all fit.
  */
 export function AppVisual({ app, className = "" }) {
   const color = app.color || "#ea580c";
+  const media = mediaSrc(app.mediaUrl);
+  const kind = mediaKind(app.mediaUrl);
+  const poster = mediaSrc(app.posterUrl);
+
+  let content;
+  if (kind === "youtube") {
+    content = (
+      <div className="w-full max-w-xl">
+        <YouTubeEmbed id={youtubeId(app.mediaUrl)} title={app.title} />
+      </div>
+    );
+  } else if (kind === "video" && media) {
+    content = <AutoVideo src={media} poster={poster} title={app.title} />;
+  } else if (kind === "image" && media) {
+    // eslint-disable-next-line @next/next/no-img-element -- media can come from any host set in the admin
+    content = <img src={media} alt="" loading="lazy" className="max-h-full max-w-full rounded-2xl object-contain shadow-2xl shadow-black/25" />;
+  }
+
   return (
     <div
       className={`relative flex items-center justify-center overflow-hidden ${className}`}
@@ -69,10 +91,12 @@ export function AppVisual({ app, className = "" }) {
         background: `radial-gradient(120% 90% at 50% 0%, ${color}38, ${color}10 60%, transparent), ${color}0d`,
       }}
     >
-      {app.posterUrl ? (
+      {content ? (
+        <div className="absolute inset-5 flex items-center justify-center sm:inset-8">{content}</div>
+      ) : poster ? (
         // eslint-disable-next-line @next/next/no-img-element -- images come from any host set in the admin
         <img
-          src={app.posterUrl}
+          src={poster}
           alt=""
           loading="lazy"
           className="max-h-[78%] max-w-[70%] rounded-[22%] object-contain shadow-2xl shadow-black/20"
