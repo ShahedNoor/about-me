@@ -1,18 +1,26 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AuthProvider, useAuth } from "../../context/AuthContext";
 import "./admin.css";
 
 function AdminLayoutShell({ children }) {
   const { user, isAdmin, loading, logout } = useAuth();
   const pathname = usePathname();
+  const router = useRouter();
+  const signedOutSubpage = !loading && !isAdmin && pathname !== "/admin";
 
-  // If loading or unauthenticated, let the children (e.g. login component in page.js) render without the navbar
+  // Sub-pages can't load without an admin session; send visitors to the sign-in on /admin.
+  useEffect(() => {
+    if (signedOutSubpage) router.replace("/admin");
+  }, [signedOutSubpage, router]);
+
   if (loading || !isAdmin) {
-    return <>{children}</>;
+    // /admin renders its own loading and login screens. Sub-pages wait for the session,
+    // because their Firestore reads (drafts included) need the signed-in admin.
+    return pathname === "/admin" ? <>{children}</> : null;
   }
 
   return (
@@ -53,6 +61,17 @@ function AdminLayoutShell({ children }) {
                 <line x1="12" y1="18" x2="12.01" y2="18" />
               </svg>
               <span>Apps</span>
+            </Link>
+
+            <Link
+              href="/admin/notes"
+              className={`admin-nav-pill ${pathname.startsWith("/admin/notes") ? "active" : ""}`}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5A1.5 1.5 0 0 1 5 19.5z" />
+                <path d="M9 3v18" />
+              </svg>
+              <span>Notes</span>
             </Link>
 
             <Link

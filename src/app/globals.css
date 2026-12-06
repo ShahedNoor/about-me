@@ -1,41 +1,51 @@
 @import "tailwindcss";
 
-/* Dark mode follows the data-theme attribute set in layout.js (system by default, toggle overrides). */
+/* Dark mode follows the data-theme attribute set in layout.js: the device's setting until the visitor picks one. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --bg: #f7f7f5;
+  --bg: #f6f5f2;
+  --bg-glow: rgba(234, 88, 12, 0.1);
   --surface: #ffffff;
-  --surface-muted: #f0efec;
-  --surface-hover: #f4f4f2;
+  --surface-muted: #efeee9;
+  --surface-hover: #f4f3ef;
   --hover-bg: rgba(0, 0, 0, 0.04);
-  --border: #e5e4e0;
-  --border-subtle: #eeede9;
-  --border-hover: #d4d3ce;
-  --text-primary: #18181b;
-  --text-secondary: #52525b;
-  --text-muted: #71717a;
-  --accent: #ea580c;
-  --accent-soft: #fff1e7;
+  --border: #e4e2dc;
+  --border-subtle: #ecebe6;
+  --border-hover: #d2d0c8;
+  --text-primary: #17171a;
+  --text-secondary: #4f4f57;
+  --text-muted: #77777f;
+  --accent: #e2570b;
+  --accent-soft: #fdeee3;
   --on-accent: #ffffff;
+  --glass: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --shadow: 0 10px 30px -12px rgba(23, 23, 26, 0.18);
+  --spot: rgba(226, 87, 11, 0.08);
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: #0b0b0c;
-  --surface: #151517;
-  --surface-muted: #1c1c1f;
-  --surface-hover: #1f1f23;
+  --bg: #08080a;
+  --bg-glow: rgba(251, 146, 60, 0.13);
+  --surface: #111114;
+  --surface-muted: #18181c;
+  --surface-hover: #1b1b20;
   --hover-bg: rgba(255, 255, 255, 0.06);
-  --border: #27272a;
-  --border-subtle: #1f1f22;
-  --border-hover: #3f3f46;
-  --text-primary: #f4f4f5;
-  --text-secondary: #c4c4cc;
-  --text-muted: #9a9aa3;
+  --border: #222227;
+  --border-subtle: #1a1a1e;
+  --border-hover: #34343b;
+  --text-primary: #f2f2f4;
+  --text-secondary: #b9b9c2;
+  --text-muted: #85858f;
   --accent: #fb923c;
-  --accent-soft: #2a1a0e;
-  --on-accent: #1a0d04;
+  --accent-soft: #2a170a;
+  --on-accent: #190b02;
+  --glass: rgba(22, 22, 26, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.8);
+  --spot: rgba(251, 146, 60, 0.1);
   color-scheme: dark;
 }
 
@@ -52,11 +62,12 @@
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 6rem;
 }
 
 body {
@@ -64,11 +75,209 @@ body {
   color: var(--text-primary);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* A soft light at the top of every page. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 70vh;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(60% 60% at 50% 0%, var(--bg-glow), transparent 70%);
 }
 
 ::selection {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+/* Floating bars */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+}
+
+/* Cards light up around the pointer (position set by components/site/spotlight.js). */
+.card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 60%);
+}
+.card:hover {
+  border-color: var(--border-hover);
+}
+.card:hover::after {
+  opacity: 1;
+}
+
+/* Entrance animation, staggered with --d. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Reading progress on notes */
+.progress-bar {
+  transform-origin: 0 50%;
+  transform: scaleX(var(--progress, 0));
+}
+
+/* ------------------------------------------------------------------------- */
+/* Note body (rendered Markdown)                                             */
+/* ------------------------------------------------------------------------- */
+.prose-note {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+.prose-note > * + * {
+  margin-top: 1.25em;
+}
+.prose-note h2,
+.prose-note h3,
+.prose-note h4 {
+  position: relative;
+  color: var(--text-primary);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  scroll-margin-top: 6rem;
+}
+.prose-note h2 {
+  font-size: 1.6rem;
+  margin-top: 2.4em;
+}
+.prose-note h3 {
+  font-size: 1.25rem;
+  margin-top: 2em;
+}
+.prose-note h4 {
+  font-size: 1.05rem;
+  margin-top: 1.6em;
+}
+.prose-note .heading-anchor {
+  position: absolute;
+  left: -1.1em;
+  color: var(--accent);
+  opacity: 0;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+.prose-note h2:hover .heading-anchor,
+.prose-note h3:hover .heading-anchor {
+  opacity: 1;
+}
+.prose-note strong {
+  color: var(--text-primary);
+  font-weight: 650;
+}
+.prose-note a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+.prose-note a:hover {
+  color: var(--accent);
+}
+.prose-note ul,
+.prose-note ol {
+  padding-left: 1.4em;
+}
+.prose-note ul {
+  list-style: disc;
+}
+.prose-note ol {
+  list-style: decimal;
+}
+.prose-note li + li {
+  margin-top: 0.4em;
+}
+.prose-note li::marker {
+  color: var(--accent);
+}
+.prose-note blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 0.2em 0 0.2em 1.1em;
+  color: var(--text-primary);
+  font-style: italic;
+}
+.prose-note code {
+  font-family: var(--font-mono-face), ui-monospace, monospace;
+  font-size: 0.88em;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.12em 0.38em;
+  color: var(--text-primary);
+}
+.prose-note pre {
+  background: #0d0d10;
+  color: #e7e7ea;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.1em 1.25em;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+.prose-note pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+.prose-note img {
+  border-radius: 16px;
+  border: 1px solid var(--border);
+}
+.prose-note hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2.5em 0;
+}
+.prose-note table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.prose-note th,
+.prose-note td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.6em 0.5em;
+  text-align: left;
+}
+.prose-note th {
+  color: var(--text-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {

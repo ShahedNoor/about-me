@@ -2,13 +2,30 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Public Portfolio Data: Anyone can read, only Shahed can write/edit/delete
-    match /{document=**} {
+
+    function isAdmin() {
+      return request.auth != null &&
+             request.auth.token.email == 'shahednoor32@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    // Public portfolio content: anyone can read, only Shahed can write.
+    match /apps/{appId} {
       allow read: if true;
-      allow write: if request.auth != null && 
-                      request.auth.token.email == 'shahednoor32@gmail.com' &&
-                      request.auth.token.email_verified == true;
+    }
+    match /site/{docId} {
+      allow read: if true;
+    }
+
+    // Notes: published ones are public; drafts are only visible to Shahed.
+    // Public list queries must filter on published == true.
+    match /notes/{noteId} {
+      allow read: if resource.data.published == true || isAdmin();
+    }
+
+    // Everything (including the above) can be read and written by Shahed.
+    match /{document=**} {
+      allow read, write: if isAdmin();
     }
   }
 }
