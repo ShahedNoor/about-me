@@ -3,25 +3,17 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 
 import {
   ArrowLeftIcon,
   ArrowUpIcon,
   CheckIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  GithubIcon,
   HomeIcon,
-  LayersIcon,
   LinkIcon,
-  ListIcon,
-  MailIcon,
   MoonIcon,
   NotebookIcon,
   PhoneIcon,
   SunIcon,
-  UserIcon,
 } from "./icons";
 
 // ---------------------------------------------------------------------------
@@ -127,226 +119,62 @@ export function TopBar({ name }) {
         <Divider />
         <ThemeToggle />
       </nav>
+      <div className="pointer-events-auto">
+        <BackToTop />
+      </div>
     </header>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Bottom dock
+// Back to top: a small glass button once you've scrolled a long way
 // ---------------------------------------------------------------------------
 
-function DockShell({ children, label }) {
-  return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-3 z-50 flex justify-center px-3 sm:bottom-5">
-      <nav aria-label={label} className="glass-bar pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1.5">
-        {children}
-      </nav>
-    </div>
-  );
-}
-
-/** Which section id is currently in view. */
-function useActiveSection(ids) {
-  const [active, setActive] = useState(null);
-  const key = ids.join(",");
+function BackToTop() {
+  const [show, setShow] = useState(false);
   useEffect(() => {
-    const els = key
-      .split(",")
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-    if (!els.length) return undefined;
-    const visible = new Map();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) visible.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0);
-        let best = null;
-        let ratio = 0;
-        for (const [id, r] of visible) {
-          if (r > ratio) {
-            ratio = r;
-            best = id;
-          }
-        }
-        setActive(best);
-      },
-      { rootMargin: "-35% 0px -45% 0px", threshold: [0, 0.25, 0.5, 1] },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [key]);
-  return active;
-}
-
-// Server pages pass icon names; components can't cross to the client as props.
-const DOCK_ICONS = {
-  phone: PhoneIcon,
-  notes: NotebookIcon,
-  stack: LayersIcon,
-  user: UserIcon,
-  mail: MailIcon,
-  code: GithubIcon,
-};
-
-/** Jump links to the sections of a page, highlighting the one in view. */
-export function SectionDock({ sections }) {
-  const active = useActiveSection(sections.map((s) => s.id));
+    const update = () => setShow(window.scrollY > window.innerHeight * 1.5);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
   return (
-    <DockShell label="Sections">
-      {sections.map(({ id, label, icon }) => {
-        const Icon = DOCK_ICONS[icon] ?? ListIcon;
-        const on = active === id;
-        return (
-          <a key={id} href={`#${id}`} aria-label={label} aria-current={on ? "true" : undefined} className={`${pill} ${on ? pillActive : ""}`}>
-            <Icon className="size-[18px]" />
-            <span className={on ? "inline" : "hidden md:inline"}>{label}</span>
-          </a>
-        );
-      })}
-      <Divider />
-      <button type="button" onClick={scrollToTop} aria-label="Back to top" className={pill}>
-        <ArrowUpIcon className="size-[18px]" />
-      </button>
-    </DockShell>
-  );
-}
-
-/** Bottom bar on inner pages (Apps, Notes): the other pages, contact and top. */
-export function PageDock() {
-  const pathname = usePathname();
-  const links = [
-    { href: "/apps", label: "Apps", Icon: PhoneIcon },
-    { href: "/notes", label: "Notes", Icon: NotebookIcon },
-    { href: "/#contact", label: "Contact", Icon: MailIcon },
-  ];
-  return (
-    <DockShell label="Pages">
-      {links.map(({ href, label, Icon }) => {
-        const on = pathname === href;
-        return (
-          <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`${pill} ${on ? pillActive : ""}`}>
-            <Icon className="size-[18px]" />
-            <span>{label}</span>
-          </Link>
-        );
-      })}
-      <Divider />
-      <button type="button" onClick={scrollToTop} aria-label="Back to top" className={pill}>
-        <ArrowUpIcon className="size-[18px]" />
-      </button>
-    </DockShell>
-  );
-}
-
-function CopyLinkButton() {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href.split("#")[0]);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      window.prompt("Copy this link", window.location.href.split("#")[0]);
-    }
-  };
-  return (
-    <button type="button" onClick={copy} aria-label={copied ? "Link copied" : "Copy link"} className={pill}>
-      {copied ? <CheckIcon className="size-[18px] text-emerald-500" /> : <LinkIcon className="size-[18px]" />}
-      <span className={copied ? "inline" : "hidden md:inline"}>{copied ? "Copied" : "Share"}</span>
+    <button
+      type="button"
+      onClick={scrollToTop}
+      aria-label="Back to top"
+      tabIndex={show ? 0 : -1}
+      className={`glass-bar fixed bottom-5 right-5 z-50 flex size-12 items-center justify-center rounded-full text-ink-soft transition duration-300 hover:text-ink sm:bottom-8 sm:right-8 ${
+        show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
+      }`}
+    >
+      <ArrowUpIcon className="size-[18px]" />
     </button>
   );
 }
 
-function Contents({ headings }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  const panelRef = useRef(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    const close = (e) => {
-      if (e.type === "keydown" && e.key !== "Escape") return;
-      if (e.type === "pointerdown" && (ref.current?.contains(e.target) || panelRef.current?.contains(e.target))) return;
-      setOpen(false);
-    };
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", close);
-    };
-  }, [open]);
-
-  if (!headings.length) return null;
+/** Copies the page's link, e.g. to share a note. */
+export function ShareButton() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    const url = window.location.href.split("#")[0];
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.prompt("Copy this link", url);
+    }
+  };
   return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-haspopup="true"
-        aria-label="Contents"
-        className={`${pill} ${open ? pillActive : ""}`}
-      >
-        <ListIcon className="size-[18px]" />
-        <span className="hidden md:inline">Contents</span>
-      </button>
-      {open
-        ? createPortal(
-        <div ref={panelRef} className="glass fixed bottom-20 left-1/2 z-[55] max-h-[60vh] w-[min(22rem,calc(100vw-1.5rem))] -translate-x-1/2 overflow-y-auto rounded-3xl p-2 sm:bottom-24">
-          <p className="px-3 pb-1 pt-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">On this page</p>
-          {headings.map((h) => (
-            <a
-              key={h.id}
-              href={`#${h.id}`}
-              onClick={() => setOpen(false)}
-              className={`block rounded-2xl px-3 py-2 text-sm text-ink-soft transition hover:bg-[var(--hover-bg)] hover:text-ink ${
-                h.depth === 3 ? "pl-7" : "font-medium"
-              }`}
-            >
-              {h.text}
-            </a>
-          ))}
-        </div>,
-            document.body,
-          )
-        : null}
-    </div>
-  );
-}
-
-/** Bottom bar on a note: previous/next note, contents, share, top. */
-export function NoteDock({ newer, older, headings }) {
-  return (
-    <DockShell label="Note">
-      {older ? (
-        <Link href={`/notes/${older.slug}`} className={pill} aria-label={`Previous note: ${older.title}`}>
-          <ChevronLeftIcon className="size-[18px]" />
-        </Link>
-      ) : (
-        <span className={`${pill} pointer-events-none opacity-30`} aria-hidden>
-          <ChevronLeftIcon className="size-[18px]" />
-        </span>
-      )}
-      <Divider />
-      <Link href="/notes" className={pill} aria-label="All notes">
-        <NotebookIcon className="size-[18px]" />
-        <span className="hidden md:inline">All notes</span>
-      </Link>
-      <Contents headings={headings} />
-      <CopyLinkButton />
-      <button type="button" onClick={scrollToTop} aria-label="Back to top" className={pill}>
-        <ArrowUpIcon className="size-[18px]" />
-      </button>
-      <Divider />
-      {newer ? (
-        <Link href={`/notes/${newer.slug}`} className={pill} aria-label={`Next note: ${newer.title}`}>
-          <ChevronRightIcon className="size-[18px]" />
-        </Link>
-      ) : (
-        <span className={`${pill} pointer-events-none opacity-30`} aria-hidden>
-          <ChevronRightIcon className="size-[18px]" />
-        </span>
-      )}
-    </DockShell>
+    <button
+      type="button"
+      onClick={copy}
+      className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-xs font-medium text-ink-soft transition hover:border-line-strong hover:text-ink"
+    >
+      {copied ? <CheckIcon className="size-3.5 text-emerald-500" /> : <LinkIcon className="size-3.5" />}
+      {copied ? "Link copied" : "Copy link"}
+    </button>
   );
 }
 

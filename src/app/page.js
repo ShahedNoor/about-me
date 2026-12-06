@@ -11,7 +11,7 @@ import {
   StackGrid,
   TextLink,
 } from "@/components/site/sections";
-import { SectionDock, TopBar } from "@/components/site/nav";
+import { TopBar } from "@/components/site/nav";
 import { getApps, getNotes, getProfile, getRepos, getStack } from "@/lib/portfolio";
 
 export const revalidate = 600;
@@ -23,13 +23,6 @@ export default async function Home() {
   const repos = found.length >= 3 ? found : [];
   const [featured, ...rest] = apps;
 
-  const sections = [
-    { id: "work", label: "Work", icon: "phone" },
-    ...(notes.length ? [{ id: "notes", label: "Notes", icon: "notes" }] : []),
-    { id: "stack", label: "Stack", icon: "stack" },
-    { id: "about", label: "About", icon: "user" },
-    { id: "contact", label: "Contact", icon: "mail" },
-  ];
   let n = 0;
   const next = () => String(++n).padStart(2, "0");
 
@@ -94,7 +87,6 @@ export default async function Home() {
         </section>
       </main>
       <SiteFooter profile={profile} />
-      <SectionDock sections={sections} />
     </>
   );
 }

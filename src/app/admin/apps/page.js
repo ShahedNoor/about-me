@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { getApps, saveApp, deleteApp } from "../../../lib/firestore-service";
 import { refreshSite } from "../../../lib/refresh-site";
+import { mediaSrc } from "../../../lib/media";
+import { MediaField } from "../../../components/admin/media-field";
 
 const COLOR_PRESETS = [
   { name: "Orange", hex: "#F97316" },
@@ -59,6 +61,7 @@ export default function AdminAppsPage() {
       color: "#F97316",
       iconType: "flame",
       posterUrl: "",
+      mediaUrl: "",
       websiteUrl: "",
       appStoreUrl: "",
       googlePlayUrl: "",
@@ -171,7 +174,7 @@ export default function AdminAppsPage() {
             <div key={app.id} className="admin-item-row">
               <div className="admin-item-left">
                 {app.posterUrl ? (
-                  <img src={app.posterUrl} alt={app.title} className="admin-item-thumb" />
+                  <img src={mediaSrc(app.posterUrl)} alt={app.title} className="admin-item-thumb" />
                 ) : (
                   <div
                     className="admin-item-thumb"
@@ -365,16 +368,22 @@ export default function AdminAppsPage() {
                   </div>
                 </div>
 
-                <div className="admin-form-group full-width">
-                  <label className="admin-label">Poster / Screenshot Image URL</label>
-                  <input
-                    type="url"
-                    value={currentApp.posterUrl}
-                    onChange={(e) => setCurrentApp({ ...currentApp, posterUrl: e.target.value })}
-                    className="admin-input"
-                    placeholder="https://.../screenshot.png"
-                  />
-                </div>
+                <MediaField
+                  label="Video, GIF or image"
+                  hint="Plays in the app's card on the site. MP4 is best for video (GIFs are often 5–10× bigger). A YouTube link works too."
+                  value={currentApp.mediaUrl || ""}
+                  onChange={(v) => setCurrentApp((a) => ({ ...a, mediaUrl: v }))}
+                  placeholder="Upload, or paste a link (MP4, GIF, image or YouTube)"
+                />
+
+                <MediaField
+                  label="App icon or still image"
+                  hint="Shown when there's no video, and as the video's first frame while it loads."
+                  value={currentApp.posterUrl || ""}
+                  onChange={(v) => setCurrentApp((a) => ({ ...a, posterUrl: v }))}
+                  accept="image/png,image/jpeg,image/webp,image/avif,image/gif"
+                  placeholder="Upload, or paste an image link"
+                />
 
                 <div className="admin-form-group full-width">
                   <label className="admin-label">Website / Landing Page URL</label>

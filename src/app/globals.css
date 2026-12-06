@@ -109,33 +109,36 @@ body::before {
   color: var(--on-accent);
 }
 
-/* Floating bars: translucent glass with a bright rim, like iOS. */
-.glass-bar {
-  position: relative;
-  isolation: isolate;
-  background: var(--bar-bg);
-  border: 0.5px solid var(--bar-edge);
-  box-shadow: var(--bar-shadow);
-  backdrop-filter: blur(24px) saturate(1.9) brightness(1.04);
-  -webkit-backdrop-filter: blur(24px) saturate(1.9) brightness(1.04);
-}
-/* The light catching the edge: bright on top, fading down the sides. */
-.glass-bar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  background: linear-gradient(180deg, var(--bar-rim), var(--bar-rim-soft) 45%, transparent 60%, var(--bar-rim-soft));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
-.bar-pill-active {
-  background: var(--bar-pill);
-  box-shadow: var(--bar-pill-shadow);
-  color: var(--accent);
+/* In the components layer so utilities (e.g. `fixed`) can override it. */
+@layer components {
+  /* Floating bars: translucent glass with a bright rim, like iOS. */
+  .glass-bar {
+    position: relative;
+    isolation: isolate;
+    background: var(--bar-bg);
+    border: 0.5px solid var(--bar-edge);
+    box-shadow: var(--bar-shadow);
+    backdrop-filter: blur(24px) saturate(1.9) brightness(1.04);
+    -webkit-backdrop-filter: blur(24px) saturate(1.9) brightness(1.04);
+  }
+  /* The light catching the edge: bright on top, fading down the sides. */
+  .glass-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--bar-rim), var(--bar-rim-soft) 45%, transparent 60%, var(--bar-rim-soft));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .bar-pill-active {
+    background: var(--bar-pill);
+    box-shadow: var(--bar-pill-shadow);
+    color: var(--accent);
+  }
 }
 
 /* Solid-enough glass for panels with text to read (e.g. Contents). */
