@@ -49,6 +49,21 @@ function ThemeToggle() {
   );
 }
 
+/** The home page's only control: a round glass theme button in the corner. */
+export function FloatingThemeToggle() {
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label="Switch between light and dark"
+      className="glass-bar fixed right-4 top-4 z-50 flex size-10 items-center justify-center rounded-full text-ink-soft transition hover:text-ink sm:right-6 sm:top-6"
+    >
+      <MoonIcon className="size-4 dark:hidden" />
+      <SunIcon className="hidden size-4 dark:block" />
+    </button>
+  );
+}
+
 function scrollToTop() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }

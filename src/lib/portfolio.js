@@ -122,8 +122,11 @@ export async function getNote(slug) {
   return { note: notes[i], newer: notes[i - 1] ?? null, older: notes[i + 1] ?? null, index: i, total: notes.length };
 }
 
-/** Public, non-fork GitHub repos with a description, most recently pushed first. */
-export async function getRepos(username, limit = 6) {
+/**
+ * Public, non-fork GitHub repos, most recently pushed first. By default only
+ * repos with a description; pass { described: false } to include the rest.
+ */
+export async function getRepos(username, limit = 6, { described = true } = {}) {
   if (!username) return [];
   try {
     const res = await fetch(
@@ -136,7 +139,7 @@ export async function getRepos(username, limit = 6) {
     if (!res.ok) return [];
     const repos = await res.json();
     return repos
-      .filter((r) => !r.fork && !r.archived && r.description)
+      .filter((r) => !r.fork && !r.archived && (r.description || !described))
       .slice(0, limit)
       .map((r) => ({
         name: r.name,
@@ -145,6 +148,7 @@ export async function getRepos(username, limit = 6) {
         homepage: r.homepage || "",
         language: r.language || "",
         stars: r.stargazers_count,
+        pushedAt: r.pushed_at || "",
       }));
   } catch (error) {
     console.error("Loading GitHub repos failed:", error);

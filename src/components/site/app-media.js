@@ -8,7 +8,7 @@ const frame = "max-h-full max-w-full rounded-2xl object-contain shadow-2xl shado
  * A silent looping clip that only downloads and plays while it's on screen.
  * With reduced motion it stays on the still image and shows controls instead.
  */
-export function AutoVideo({ src, poster, title }) {
+export function AutoVideo({ src, poster, title, className = frame }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export function AutoVideo({ src, poster, title }) {
       playsInline
       preload="none"
       aria-label={title ? `${title} demo` : "App demo"}
-      className={frame}
+      className={className}
     />
   );
 }

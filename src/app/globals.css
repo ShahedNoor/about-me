@@ -4,18 +4,22 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --bg: #f6f5f2;
-  --bg-glow: rgba(234, 88, 12, 0.1);
+  --bg: #fafafa;
+  --bg-glow: transparent;
   --surface: #ffffff;
-  --surface-muted: #efeee9;
-  --surface-hover: #f4f3ef;
+  --surface-muted: #f5f5f5;
+  --surface-hover: #f7f7f7;
   --hover-bg: rgba(0, 0, 0, 0.04);
-  --border: #e4e2dc;
-  --border-subtle: #ecebe6;
-  --border-hover: #d2d0c8;
-  --text-primary: #17171a;
-  --text-secondary: #4f4f57;
-  --text-muted: #77777f;
+  --border: #eeeeee;
+  --border-subtle: #f2f2f2;
+  --border-hover: #dcdcdc;
+  --text-primary: #0a0a0a;
+  --text-secondary: #525252;
+  --text-muted: #737373;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.024);
+  --tile: #ffffff;
+  --tile-border: #eeeeee;
+  --tile-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 2px 6px -2px rgba(0, 0, 0, 0.04);
   --accent: #e2570b;
   --accent-soft: #fdeee3;
   --on-accent: #ffffff;
@@ -35,18 +39,22 @@
 }
 
 [data-theme="dark"] {
-  --bg: #08080a;
-  --bg-glow: rgba(251, 146, 60, 0.13);
-  --surface: #111114;
-  --surface-muted: #18181c;
-  --surface-hover: #1b1b20;
+  --bg: #111111;
+  --bg-glow: transparent;
+  --surface: #1a1a1a;
+  --surface-muted: #141414;
+  --surface-hover: #202020;
   --hover-bg: rgba(255, 255, 255, 0.06);
-  --border: #222227;
-  --border-subtle: #1a1a1e;
-  --border-hover: #34343b;
-  --text-primary: #f2f2f4;
-  --text-secondary: #b9b9c2;
-  --text-muted: #85858f;
+  --border: #1f1f1f;
+  --border-subtle: #1a1a1a;
+  --border-hover: #2e2e2e;
+  --text-primary: #f5f5f5;
+  --text-secondary: #a3a3a3;
+  --text-muted: #737373;
+  --card-shadow: none;
+  --tile: #1e1e1e;
+  --tile-border: #2a2a2a;
+  --tile-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
   --accent: #fb923c;
   --accent-soft: #2a170a;
   --on-accent: #190b02;
@@ -193,16 +201,368 @@ body::before {
 /* Typewriter caret */
 .caret {
   display: inline-block;
-  width: 0.55em;
-  height: 1.05em;
-  margin-left: 2px;
-  vertical-align: -0.18em;
-  background: var(--accent);
+  width: 1.5px;
+  height: 1.15em;
+  margin-left: 1px;
+  vertical-align: -0.2em;
+  border-radius: 1px;
+  background: currentColor;
   animation: caret-blink 1s steps(1) infinite;
 }
 @keyframes caret-blink {
   50% {
     opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Home: intro and three cards                                               */
+/* ------------------------------------------------------------------------- */
+@layer components {
+  .mk-home {
+    max-width: calc(780px + 2rem);
+    margin: 0 auto;
+    padding: 6rem 1rem 2rem;
+  }
+  @media (min-width: 640px) {
+    .mk-home {
+      padding-top: 5.75rem;
+    }
+  }
+  .mk-intro {
+    margin-bottom: 1.75rem;
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .mk-eyebrow {
+    font-family: var(--font-mono-face), ui-monospace, monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    line-height: 1.7;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+  .mk-name {
+    margin-top: 0.65rem;
+    font-size: clamp(2.2rem, 7vw, 3.2rem);
+    font-weight: 700;
+    letter-spacing: -0.056em;
+    line-height: 0.98;
+  }
+  .mk-tagline {
+    max-width: 560px;
+    margin-top: 0.75rem;
+    font-size: 1.05rem;
+    letter-spacing: -0.005em;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+  .mk-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px 4px 7px;
+    border: 0.8px solid var(--border);
+    border-radius: 6px;
+    font-family: var(--font-mono-face), ui-monospace, monospace;
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    line-height: 1.7;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .mk-chip:hover {
+    color: var(--text-primary);
+    border-color: var(--border-hover);
+  }
+
+  /* Apps on the left (as tall as the two cards beside it), one column on phones. */
+  .mk-grid {
+    display: grid;
+    gap: 1rem;
+    animation: rise 0.7s 120ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  @media (min-width: 720px) {
+    .mk-grid {
+      grid-template-columns: 0.43fr 0.57fr;
+    }
+  }
+  .mk-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+    border: 0.8px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--card-shadow);
+    transition: border-color 0.2s ease;
+  }
+  .mk-card:hover {
+    border-color: var(--border-hover);
+  }
+  /* The two cards beside the apps share its height equally. */
+  .mk-side-col {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 720px) {
+    .mk-side-col {
+      grid-auto-rows: 1fr;
+    }
+  }
+  .mk-side {
+    display: flex;
+    flex-direction: column;
+  }
+  .mk-card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px 18px 12px;
+  }
+
+  /* A soft tile in the card's colour (--c). */
+  .mk-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    overflow: hidden;
+    border-radius: 12px;
+    color: var(--c);
+    background: color-mix(in srgb, var(--c) 18%, var(--surface));
+    border: 0.8px solid color-mix(in srgb, var(--c) 33%, var(--surface));
+    box-shadow: 0 0 18px -6px color-mix(in srgb, var(--c) 32%, transparent);
+  }
+  .mk-ring {
+    position: absolute;
+    inset: -1px;
+    width: 50px;
+    height: 50px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .mk-ring rect {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation-name: ring-fill;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+  .mk-apps:hover .mk-ring rect,
+  .mk-apps:focus-within .mk-ring rect {
+    animation-play-state: paused;
+  }
+
+  .mk-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+  .mk-verb {
+    font-family: var(--font-mono-face), ui-monospace, monospace;
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--c) 85%, var(--text-muted));
+  }
+  .mk-dot {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+  .mk-meta {
+    font-family: var(--font-mono-face), ui-monospace, monospace;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+  .mk-title {
+    font-size: 1.12rem;
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    line-height: 1.3;
+  }
+  .mk-desc {
+    margin-top: 4px;
+    font-size: 0.87rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  /* The app's screen: phone-shaped, in the middle of the tall card. */
+  .mk-screen {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    margin: -4px 16px 14px;
+    overflow: hidden;
+    border-radius: 14px;
+  }
+  .mk-screen-empty {
+    background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%),
+      color-mix(in srgb, var(--c) 6%, var(--surface));
+  }
+  .mk-pager-dot {
+    display: grid;
+    height: 28px;
+    padding: 0 3px;
+    place-items: center;
+  }
+  .mk-pager-dot span {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--border-hover);
+    transition: width 0.3s ease, background-color 0.3s ease;
+  }
+  .mk-pager-dot[aria-pressed="true"] span {
+    width: 18px;
+    background: var(--c);
+  }
+  .mk-swap {
+    animation: swap-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* Small tiles inside the side cards. */
+  .mk-tile {
+    display: flex;
+    width: 100%;
+    background: var(--tile);
+    border: 0.8px solid var(--tile-border);
+    border-radius: 14px;
+    box-shadow: var(--tile-shadow);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  a.mk-tile:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-hover);
+  }
+  .mk-tile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 0 18px 16px;
+  }
+  .mk-repo-tile {
+    min-width: 0;
+    flex-direction: column;
+    padding: 5px;
+  }
+  .mk-poster {
+    display: grid;
+    aspect-ratio: 16 / 8.5;
+    place-items: center;
+    border-radius: 9px;
+    background: radial-gradient(90% 90% at 50% 0%, color-mix(in srgb, var(--c) 14%, transparent), transparent 75%),
+      var(--surface-muted);
+  }
+  .mk-poster-lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono-face), ui-monospace, monospace;
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .mk-tile-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 8px 6px;
+    min-width: 0;
+  }
+  .mk-tile-title {
+    overflow: hidden;
+    font-size: 0.84rem;
+    font-weight: 550;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mk-tile-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: var(--font-mono-face), ui-monospace, monospace;
+    font-size: 0.58rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    line-height: 1.7;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--text-muted);
+  }
+  .mk-tile-label > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mk-note-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 18px 16px;
+  }
+  .mk-note-list > li {
+    flex: 1;
+  }
+  .mk-note-tile {
+    align-items: center;
+    gap: 12px;
+    padding: 6px 12px 6px 6px;
+  }
+  .mk-note-empty {
+    border-style: dashed;
+    border-color: var(--border-hover);
+    box-shadow: none;
+  }
+  .mk-note-icon {
+    display: grid;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 9px;
+    background: var(--surface-muted);
+    color: var(--text-muted);
+  }
+  .mk-signoff {
+    margin-top: 2.1rem;
+    font-family: var(--font-mono-face), ui-monospace, monospace;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+}
+@keyframes ring-fill {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
