@@ -3,6 +3,121 @@
 import React from "react";
 import Link from "next/link";
 import { useAuth } from "../../context/AuthContext";
+import { getApps, getStack } from "../../lib/firestore-service";
+
+const ArrowIcon = () => (
+  <svg className="admin-action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <line x1="7" y1="17" x2="17" y2="7" />
+    <polyline points="7 7 17 7 17 17" />
+  </svg>
+);
+
+const MODULES = [
+  {
+    href: "/admin/apps",
+    title: "Apps",
+    desc: "Add apps, set their store links (Google Play, App Store, Microsoft Store, APK), images and order.",
+    color: "#f97316",
+    icon: (
+      <>
+        <rect x="5" y="2" width="14" height="20" rx="2.5" />
+        <line x1="12" y1="18" x2="12.01" y2="18" />
+      </>
+    ),
+  },
+  {
+    href: "/admin/stack",
+    title: "Tech stack",
+    desc: "Group the tools you build with. They show in the Stack section of the homepage.",
+    color: "#6366f1",
+    icon: (
+      <>
+        <polygon points="12 2 2 7 12 12 22 7 12 2" />
+        <polyline points="2 17 12 22 22 17" />
+        <polyline points="2 12 12 17 22 12" />
+      </>
+    ),
+  },
+  {
+    href: "/admin/profile",
+    title: "Profile & socials",
+    desc: "Your headline, bio, photo, contact email, availability and social links.",
+    color: "#ec4899",
+    icon: (
+      <>
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </>
+    ),
+  },
+];
+
+function DashboardBody() {
+  const [counts, setCounts] = React.useState(null);
+
+  React.useEffect(() => {
+    Promise.all([getApps(), getStack()])
+      .then(([apps, stack]) =>
+        setCounts({
+          apps: apps.filter((a) => a.published !== false).length,
+          tools: stack.groups.reduce((n, g) => n + g.items.length, 0),
+          titles: apps.map((a) => a.title),
+        }),
+      )
+      .catch((err) => console.error("Loading counts failed:", err));
+  }, []);
+
+  const stats = [
+    { label: "Apps on the site", value: counts?.apps, color: "#f97316" },
+    { label: "Stack tools", value: counts?.tools, color: "#6366f1" },
+  ];
+
+  return (
+    <>
+      <section className="admin-stats-grid" aria-label="Quick stats">
+        {stats.map((s) => (
+          <div key={s.label} className="admin-stat-card">
+            <div className="admin-stat-icon" style={{ "--stat-bg": `${s.color}1f`, "--stat-color": s.color }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+              </svg>
+            </div>
+            <div className="admin-stat-info">
+              <span className="admin-stat-val">{s.value ?? "…"}</span>
+              <span className="admin-stat-label">{s.label}</span>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="admin-actions-grid" aria-label="Manage">
+        {MODULES.map((m) => (
+          <Link key={m.href} href={m.href} className="admin-action-card">
+            <div>
+              <div className="admin-action-card-header">
+                <div className="admin-action-icon" style={{ background: `${m.color}1f`, color: m.color }}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    {m.icon}
+                  </svg>
+                </div>
+                <ArrowIcon />
+              </div>
+              <h2 className="admin-action-title">{m.title}</h2>
+              <p className="admin-action-desc">{m.desc}</p>
+            </div>
+            {m.href === "/admin/apps" && counts?.titles?.length ? (
+              <div className="admin-action-tags">
+                {counts.titles.map((t) => (
+                  <span key={t} className="admin-action-tag">{t}</span>
+                ))}
+              </div>
+            ) : null}
+          </Link>
+        ))}
+      </section>
+    </>
+  );
+}
 
 export default function AdminPage() {
   const { user, isAdmin, loading, error, loginWithGoogle, adminEmail } = useAuth();
@@ -61,7 +176,7 @@ export default function AdminPage() {
 
           <h1 className="admin-login-title">Command Center</h1>
           <p className="admin-login-desc">
-            Sign in with your Google account to manage your portfolio content, apps, tech stack, and profile on <strong>shahednoor.me</strong>.
+            Sign in with your Google account to manage your portfolio content, apps, tech stack and profile on <strong>shahednoor.me</strong>.
           </p>
 
           {/* Google Sign-in Button */}
@@ -123,216 +238,25 @@ export default function AdminPage() {
       {/* Hero Welcome Section */}
       <section className="admin-hero">
         <div className="admin-eyebrow">
-          <span className="admin-eyebrow-slash">//</span>
+          <span className="admin-eyebrow-slash">{"//"}</span>
           <span>Command Center</span>
         </div>
         <h1 className="admin-title">
           Welcome back, {user?.displayName || "Shahed"} 👋
         </h1>
         <p className="admin-subtitle">
-          Manage your live apps, tech stack, YouTube episodes, and profile across <strong>shahednoor.me</strong>.
+          Manage your apps, tech stack and profile on <strong>shahednoor.me</strong>. Saved changes show on the site right away.
         </p>
       </section>
 
-      {/* Stats Counter Grid */}
-      <section className="admin-stats-grid" aria-label="Quick Stats">
-        <div className="admin-stat-card">
-          <div
-            className="admin-stat-icon"
-            style={{ "--stat-bg": "rgba(249, 115, 22, 0.12)", "--stat-color": "#f97316" }}
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-              <line x1="12" y1="18" x2="12.01" y2="18" />
-            </svg>
-          </div>
-          <div className="admin-stat-info">
-            <span className="admin-stat-val">4</span>
-            <span className="admin-stat-label">Shipped Apps</span>
-          </div>
-        </div>
-
-        <div className="admin-stat-card">
-          <div
-            className="admin-stat-icon"
-            style={{ "--stat-bg": "rgba(99, 102, 241, 0.12)", "--stat-color": "#6366f1" }}
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <polygon points="12 2 2 7 12 12 22 7 12 2" />
-              <polyline points="2 17 12 22 22 17" />
-              <polyline points="2 12 12 17 22 12" />
-            </svg>
-          </div>
-          <div className="admin-stat-info">
-            <span className="admin-stat-val">5</span>
-            <span className="admin-stat-label">Tech Stack Tools</span>
-          </div>
-        </div>
-
-        <div className="admin-stat-card">
-          <div
-            className="admin-stat-icon"
-            style={{ "--stat-bg": "rgba(34, 197, 94, 0.12)", "--stat-color": "#22c55e" }}
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <line x1="12" y1="1" x2="12" y2="23" />
-              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-            </svg>
-          </div>
-          <div className="admin-stat-info">
-            <span className="admin-stat-val">7</span>
-            <span className="admin-stat-label">Road to $1k Episodes</span>
-          </div>
-        </div>
-
-        <div className="admin-stat-card">
-          <div
-            className="admin-stat-icon"
-            style={{ "--stat-bg": "rgba(236, 72, 153, 0.12)", "--stat-color": "#ec4899" }}
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-            </svg>
-          </div>
-          <div className="admin-stat-info">
-            <span className="admin-stat-val" style={{ color: "#22c55e", fontSize: "16px" }}>● Active</span>
-            <span className="admin-stat-label">Firebase Cloud Sync</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Main Section Modules Grid */}
-      <section className="admin-actions-grid" aria-label="Management Modules">
-        {/* Module 1: Apps */}
-        <Link href="/admin/apps" className="admin-action-card">
-          <div>
-            <div className="admin-action-card-header">
-              <div
-                className="admin-action-icon"
-                style={{ background: "rgba(249, 115, 22, 0.12)", color: "#f97316" }}
-              >
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <rect x="5" y="2" width="14" height="20" rx="2.5" />
-                  <line x1="12" y1="18" x2="12.01" y2="18" />
-                </svg>
-              </div>
-              <svg className="admin-action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="7" y1="17" x2="17" y2="7" />
-                <polyline points="7 7 17 7 17 17" />
-              </svg>
-            </div>
-            <h2 className="admin-action-title">Apps & Products</h2>
-            <p className="admin-action-desc">
-              Add new mobile/web apps, update App Store & Google Play links, change screenshots, icons, and pricing.
-            </p>
-          </div>
-          <div className="admin-action-tags">
-            <span className="admin-action-tag">Ritualz</span>
-            <span className="admin-action-tag">Expensif</span>
-            <span className="admin-action-tag">Tuteee</span>
-            <span className="admin-action-tag">Micro Warz</span>
-          </div>
-        </Link>
-
-        {/* Module 2: Tech Stack */}
-        <Link href="/admin/stack" className="admin-action-card">
-          <div>
-            <div className="admin-action-card-header">
-              <div
-                className="admin-action-icon"
-                style={{ background: "rgba(99, 102, 241, 0.12)", color: "#6366f1" }}
-              >
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
-                  <polyline points="2 17 12 22 22 17" />
-                  <polyline points="2 12 12 17 22 12" />
-                </svg>
-              </div>
-              <svg className="admin-action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="7" y1="17" x2="17" y2="7" />
-                <polyline points="7 7 17 7 17 17" />
-              </svg>
-            </div>
-            <h2 className="admin-action-title">Tech Stack & Guides</h2>
-            <p className="admin-action-desc">
-              Organize your core tech stack, guide articles, and links (Flutter, Supabase, RevenueCat, Shorebird, Claude).
-            </p>
-          </div>
-          <div className="admin-action-tags">
-            <span className="admin-action-tag">Flutter</span>
-            <span className="admin-action-tag">Supabase</span>
-            <span className="admin-action-tag">RevenueCat</span>
-            <span className="admin-action-tag">Shorebird</span>
-          </div>
-        </Link>
-
-        {/* Module 3: Road to $1k */}
-        <Link href="/admin/roadto1k" className="admin-action-card">
-          <div>
-            <div className="admin-action-card-header">
-              <div
-                className="admin-action-icon"
-                style={{ background: "rgba(34, 197, 94, 0.12)", color: "#22c55e" }}
-              >
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <line x1="12" y1="1" x2="12" y2="23" />
-                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                </svg>
-              </div>
-              <svg className="admin-action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="7" y1="17" x2="17" y2="7" />
-                <polyline points="7 7 17 7 17 17" />
-              </svg>
-            </div>
-            <h2 className="admin-action-title">Road to $1k Journey</h2>
-            <p className="admin-action-desc">
-              Publish new episodes, attach YouTube links, revenue graphs, and indie maker milestones.
-            </p>
-          </div>
-          <div className="admin-action-tags">
-            <span className="admin-action-tag">7 Episodes</span>
-            <span className="admin-action-tag">Ep 0 - Ep 6</span>
-          </div>
-        </Link>
-
-        {/* Module 4: Profile & Socials */}
-        <Link href="/admin/profile" className="admin-action-card">
-          <div>
-            <div className="admin-action-card-header">
-              <div
-                className="admin-action-icon"
-                style={{ background: "rgba(236, 72, 153, 0.12)", color: "#ec4899" }}
-              >
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
-              </div>
-              <svg className="admin-action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="7" y1="17" x2="17" y2="7" />
-                <polyline points="7 7 17 7 17 17" />
-              </svg>
-            </div>
-            <h2 className="admin-action-title">Bio & Social Channels</h2>
-            <p className="admin-action-desc">
-              Update your hero tagline, follower counts, YouTube, X, Instagram, TikTok, GitHub, and Substack handles.
-            </p>
-          </div>
-          <div className="admin-action-tags">
-            <span className="admin-action-tag">YouTube</span>
-            <span className="admin-action-tag">X / Twitter</span>
-            <span className="admin-action-tag">GitHub</span>
-            <span className="admin-action-tag">Substack</span>
-          </div>
-        </Link>
-      </section>
+      <DashboardBody />
 
       {/* System Status & Live Preview Banner */}
       <footer className="admin-system-card">
         <div className="admin-system-status">
           <span className="admin-system-dot" />
           <span className="admin-system-text">
-            Connected to Firebase Project: <strong>shahed-noor</strong> (US-Central)
+            Connected to Firebase project <strong>shahed-noor</strong>
           </span>
         </div>
 

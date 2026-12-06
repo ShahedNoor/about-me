@@ -1,59 +1,42 @@
 import { Inter } from "next/font/google";
+
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata = {
-  title: "Shahed Noor - App Developer & Creator",
-  description: "An indie creator's playbook.",
+  metadataBase: new URL("https://www.shahednoor.me"),
+  title: {
+    default: "Shahed Noor · Flutter Developer",
+    template: "%s · Shahed Noor",
+  },
+  description:
+    "Shahed Noor builds cross-platform apps with Flutter for phone, desktop and web. See the apps, the stack and how to get in touch.",
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Shahed Noor",
+    images: ["/images/shahed_noor.png"],
+  },
 };
+
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f7f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0c" },
+  ],
+};
+
+// Sets the theme before the first paint so there's no flash: the saved choice, else the system's.
+const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();`;
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{
-          __html: `
-            (function() {
-              try {
-                var theme = localStorage.getItem('theme');
-                if (theme === 'dark' || theme === 'light') {
-                  document.documentElement.setAttribute('data-theme', theme);
-                } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                  document.documentElement.setAttribute('data-theme', 'dark');
-                } else {
-                  document.documentElement.setAttribute('data-theme', 'light');
-                }
-              } catch(e) {}
-            })();
-          `
-        }} />
-        <style dangerouslySetInnerHTML={{
-          __html: `
-            .site-nav-pill-theme, .theme-toggle {
-              opacity: 1 !important;
-              pointer-events: auto !important;
-            }
-          `
-        }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={inter.variable}>
-        {children}
-        <script dangerouslySetInnerHTML={{
-          __html: `
-            document.addEventListener('click', function(e) {
-              const btn = e.target.closest('.site-nav-pill-theme, .theme-toggle');
-              if (btn) {
-                const html = document.documentElement;
-                const current = html.getAttribute('data-theme');
-                const newTheme = current === 'dark' ? 'light' : 'dark';
-                html.setAttribute('data-theme', newTheme);
-                try { localStorage.setItem('theme', newTheme); } catch(e) {}
-              }
-            });
-          `
-        }} />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

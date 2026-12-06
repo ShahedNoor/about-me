@@ -9,7 +9,7 @@ import {
 } from "firebase/auth";
 import { auth } from "../lib/firebase";
 
-const ADMIN_EMAIL = "shahednoor32@gmail.com";
+import { ADMIN_EMAIL } from "../lib/admin";
 
 const formatAuthError = (err) => {
   if (!err) return null;
