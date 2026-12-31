@@ -1,18 +1,12 @@
 /**
- * Joins words into a password: the 1st, 3rd, 5th… word starts with a capital,
- * the ones between stay lowercase, then the special characters, then the number.
- * "blue river stone", "@", "47" → "BlueriverStone@47"
+ * Joins words into a password. Letters alternate capital and small, starting
+ * with a capital in every word, then come the special characters and the number.
+ * "good bad", "@", "47" → "GoOdBaD@47"
  */
 export function buildPassword({ words, special, number }) {
   const joined = words
-    .toLowerCase()
     .split(/\s+/)
-    .filter(Boolean)
-    .map((word, i) => {
-      if (i % 2) return word;
-      const [first, ...rest] = word;
-      return first.toUpperCase() + rest.join("");
-    })
+    .map((word) => [...word].map((c, i) => (i % 2 ? c.toLowerCase() : c.toUpperCase())).join(""))
     .join("");
   return joined + special + number;
 }

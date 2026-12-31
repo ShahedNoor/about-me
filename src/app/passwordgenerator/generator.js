@@ -78,7 +78,7 @@ export function Generator() {
             password ? "text-ink" : "select-none text-muted"
           }`}
         >
-          {password || "BlueriverStone@47"}
+          {password || "BlUeRiVeRStOnE@47"}
         </output>
       </div>
 
